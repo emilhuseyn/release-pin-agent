@@ -72,7 +72,8 @@ report tool writes only inside `reports/` with a fixed file name.
 1. **A timeout during a tool call poisons the session.** Every later run in that session fails with
    "Tool transcript invariant failed", even `run("hello")`. Minimal repro: `repro_timeout_session.py`
    (20 s turn limit, a 40 s tool). Filed as openminion/openminion#797 with a suggested fix (record the run as failed
-   and append cancelled results for unfinished tool calls).
+   and append cancelled results for unfinished tool calls). A maintainer confirmed it on 19 Nov 2026 and the
+   transcript cleanup is under review in openminion/openminion#801.
 2. **The default 90 s chat turn budget is short for network tools.** Our scan first took about 120 s (200 files
    fetched one by one). The error does not name the config key; `runtime.chat_turn_timeout_seconds` is in the
    generated `agents.json` but easy to miss. We also made the tool fetch in parallel (now about 12 s).
