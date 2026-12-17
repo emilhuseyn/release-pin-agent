@@ -1,30 +1,31 @@
-# Demo video plan (Cortensor Hackathon #5, 1-5 minutes)
+# Demo video (Cortensor Hackathon #5)
 
-Target length about 3 minutes. Screen recording only. Either Emil speaks the lines below himself, or the video uses
-on-screen captions with no voice. No generated voice.
+`video/release-pin-checker-demo.mp4`: 2 min 46 s, 1920x1080, 30 fps, no audio, on-screen captions only.
 
-## Before recording (5 minutes)
+It is rendered by [`video/render_demo.py`](video/render_demo.py) from the files of the real runs on 17 Dec 2026, not
+from a screen capture: the stdout transcripts in `runs/run1.txt`, `runs/run1-retry.txt`, `runs/run2.txt`, the
+OpenMinion session events of the same runs (`runs/run*-timeline.txt`, read from the local session store by
+`timeline.py`) and the two reports. Each run scene shows the terminal on the left and the session events on the right
+at their recorded offsets; the replay speed (x2 or x3) and the real elapsed seconds are on screen. Every frame says
+that it is rendered from the real run output. No voice, generated or recorded.
 
-1. Start LM Studio and load `qwen/qwen3-4b` with a 16k context. Its server must be running on port 1234.
-2. Open a terminal in `active/cortensor-5/release-pin-agent` and set the environment:
-   `set LMSTUDIO_API_KEY=lm-studio` and `set OPENMINION_HOME=%CD%\demo`.
-3. Optional: `set GITHUB_TOKEN=...` (your own token; type it off-camera).
-4. Make the font big enough to read: terminal at 16 pt or more, 1920x1080 screen.
-5. Do one dry run of `demo.cmd` so the first run is not the recorded one.
+To rebuild it (Pillow and ffmpeg needed):
 
-## Shots
+```bash
+python video/render_demo.py <empty frames folder> video/release-pin-checker-demo.mp4
+```
 
-| Time | Screen | Line (spoken or caption) |
-|---|---|---|
-| 0:00-0:20 | README top, then the architecture block | "Release Pin Checker: before you ship, does every build path verify the binaries it downloads? An OpenMinion agent on a local 4B model answers that." |
-| 0:20-0:50 | `demo.cmd` run 1: `gonka-ai/gonka` at `aa3c763` | "First, a real commit of the Gonka chain. The scan finds the release assets of the wasmvm fork and every place the build downloads them." |
-| 0:50-1:20 | Report `reports/gonka-aa3c763ab814.md`: verdict FAIL, the table, the unchecked Makefile lines | "Verdict FAIL: four Makefile downloads have no checksum check. The verdict and the tables come from code, so the model cannot get the facts wrong." |
-| 1:20-1:40 | The "Suggested fixes" section | "The model writes only the fixes: pin the SHA-256 and check it after every download." |
-| 1:40-2:20 | `demo.cmd` run 2: the fix branch, then `reports/gonka-bugfix_libwa.md`, verdict PASS | "Second, the fix branch I proposed upstream in gonka-ai/gonka#2291. Same agent: PASS." |
-| 2:20-2:50 | README "What we learned", item 1, and the GitHub page of openminion/openminion#797 | "Building it, we found a session bug in OpenMinion: a timeout during a tool call breaks the session. We reported it with a repro; a maintainer confirmed it and a fix is under review." |
-| 2:50-3:05 | Repo page | "Code, repro and reports are in the repo. Thanks." |
+## Scenes
 
-## After recording
-
-- Trim dead time while the model thinks. Keep at least one uncut wait so judges see it runs live.
-- Upload to YouTube as Unlisted and put the link in the DoraHacks BUIDL.
+| Time | Scene |
+|---|---|
+| 0:00-0:09 | Title: the question the agent answers |
+| 0:09-0:22 | How it works: two READ_ONLY tools, code owns the facts |
+| 0:22-0:57 | Run 1, `gonka-ai/gonka@aa3c763`: both tools succeed, then OpenMinion's closure judge fails (openminion#1119); the agent reports it and exits 1 |
+| 0:57-1:26 | Re-run in the same durable session: verified turn; the model's summary says 3 unchecked downloads, the report says 4 |
+| 1:26-1:39 | Report 1: FAIL, the Darwin archive unpinned, four Makefile downloads unchecked, the fix the model missed added by the checker |
+| 1:39-2:01 | Run 2, head of the fix PR gonka-ai/gonka#2291 on `CosmWasm/wasmvm v2.2.11`: PASS |
+| 2:01-2:10 | Report 2: unused release assets marked "not used here" |
+| 2:10-2:24 | openminion#797: our report, LBCron's fix (#801), the 0.1.27 re-test |
+| 2:24-2:38 | What we learned |
+| 2:38-2:46 | Try it |

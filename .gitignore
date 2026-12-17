@@ -4,3 +4,4 @@ demo/.openminion/*
 repro/
 *.log
 __pycache__/
+*.mp4

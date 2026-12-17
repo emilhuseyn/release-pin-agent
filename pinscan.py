@@ -116,16 +116,20 @@ def scan(producer: str, tag: str, consumer: str, ref: str) -> dict:
     needles = [base] + sorted(names)
     sites: list[Site] = []
     pins: dict[str, list[str]] = {}
+    related: list[str] = []
     for p, text in texts.items():
         if not any(n in text for n in needles):
             continue
+        related.append(text)
         sites += download_sites(p, text, needles)
         for h in pins_in(text):
             pins.setdefault(h, []).append(p)
     assets = []
     for a in rel["assets"]:
         pinned_in = pins.get(a["sha256"] or "", [])
-        assets.append({**a, "pinned_in": pinned_in, "pin_matches_release": bool(pinned_in)})
+        # Only assets whose release URL appears in the consumer need a pin (not a .so it never fetches).
+        used = any(f"{base}/{a['name']}" in t for t in related)
+        assets.append({**a, "used": used, "pinned_in": pinned_in, "pin_matches_release": bool(pinned_in)})
     return {
         "release": {k: rel[k] for k in ("repo", "tag", "immutable", "author")},
         "assets": assets,
